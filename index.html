@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOAST UI Editor 学習ページ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
+  <style>
+    :root {
+      --bg: #f6f8ee;
+      --ink: #1c1f1a;
+      --card: rgba(255, 255, 255, 0.8);
+      --line: #d7ddc8;
+      --accent: #0f7b6c;
+      --accent-2: #ff7f4d;
+      --muted: #4d5548;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 5%, #ffe3a4 0%, transparent 35%),
+        radial-gradient(circle at 95% 15%, #8ce8d6 0%, transparent 30%),
+        linear-gradient(135deg, #f4f8f2 0%, #ecf2ff 48%, #fff7ec 100%);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(980px, 92vw);
+      margin: 36px auto 56px;
+      animation: reveal 0.7s ease-out both;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(20, 28, 20, 0.08);
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1.25;
+      margin: 0 0 12px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    .grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      grid-column: span 12;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(10, 20, 10, 0.06);
+      animation: rise 0.6s ease both;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+
+    .card p,
+    .card li {
+      line-height: 1.7;
+      color: #2f362c;
+    }
+
+    .card ul {
+      margin: 10px 0 0;
+      padding-left: 1.2rem;
+    }
+
+    .editor-shell {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #0f5f7b);
+      box-shadow: 0 6px 14px rgba(15, 98, 108, 0.34);
+    }
+
+    .secondary {
+      color: #2e342b;
+      background: linear-gradient(135deg, #ffe9c9, var(--accent-2));
+      box-shadow: 0 6px 14px rgba(255, 127, 77, 0.28);
+    }
+
+    .ghost {
+      color: #1f2f27;
+      background: linear-gradient(135deg, #dff6ef, #e5f0ff);
+      box-shadow: 0 6px 14px rgba(31, 74, 61, 0.18);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    code {
+      background: #edf2e8;
+      border: 1px solid #d9e0d0;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.9em;
+    }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      background: #f8fbf5;
+    }
+
+    .tip {
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+      margin-top: 10px;
+      color: #203325;
+    }
+
+    a {
+      color: #005e9b;
+      font-weight: 700;
+    }
+
+    .panel-title {
+      margin: 18px 0 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #2a4135;
+    }
+
+    .output-panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfef9;
+      padding: 10px;
+      min-height: 110px;
+      max-height: 240px;
+      overflow: auto;
+      line-height: 1.65;
+    }
+
+    .log-list {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    @media (min-width: 820px) {
+      .left {
+        grid-column: span 5;
+      }
+
+      .right {
+        grid-column: span 7;
+      }
+
+      .full {
+        grid-column: span 12;
+      }
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>TOAST UI Editor 学習ページ</h1>
+      <p class="sub">
+        このページは、<strong>TOAST UI Editor</strong> を短時間で理解して実際に試せるように作った学習用サンプルです。下のエディタでそのまま体験できます。
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="card left">
+        <h2>1. まず何ができる？</h2>
+        <ul>
+          <li>Markdown と WYSIWYG の両方に対応</li>
+          <li>画像、表、コードブロックなどの編集が簡単</li>
+          <li>HTML / Markdown への変換がすぐできる</li>
+        </ul>
+
+        <h2 style="margin-top: 16px;">2. 公式リソース</h2>
+        <p>
+          ドキュメント: <a href="https://nhn.github.io/tui.editor/latest/" target="_blank" rel="noreferrer">TOAST UI Editor Docs</a>
+        </p>
+        <p class="tip">実務では「toolbarItems」「hooks」「custom plugin」あたりを先に覚えると効率的です。</p>
+      </article>
+
+      <article class="card right">
+        <h2>3. CDN で最小セットアップ</h2>
+        <pre><code>&lt;link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" /&gt;
+&lt;script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"&gt;&lt;/script&gt;
+
+&lt;div id="editor"&gt;&lt;/div&gt;
+&lt;script&gt;
+  const editor = new toastui.Editor({
+    el: document.querySelector('#editor'),
+    height: '400px',
+    initialEditType: 'markdown',
+    previewStyle: 'vertical'
+  });
+&lt;/script&gt;</code></pre>
+      </article>
+
+      <article class="card full">
+        <h2>4. 実際に触ってみる</h2>
+        <div class="editor-shell">
+          <div id="editor"></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="copyMarkdown">Markdown をコピー</button>
+          <button class="secondary" id="showHtml">生成 HTML を表示</button>
+          <button class="ghost" id="clearLog">ログをクリア</button>
+        </div>
+        <p class="panel-title">操作ログ</p>
+        <div class="output-panel">
+          <ol id="logList" class="log-list"></ol>
+        </div>
+        <p class="panel-title">生成結果（HTMLプレビュー）</p>
+        <div id="htmlPreview" class="output-panel"></div>
+        <p class="tip">ヒント: 左上のタブで Markdown / WYSIWYG を切り替えて挙動を確認してください。</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+  <script>
+    const editor = new toastui.Editor({
+      el: document.querySelector('#editor'),
+      height: '460px',
+      initialEditType: 'markdown',
+      previewStyle: 'vertical',
+      language: 'ja-JP',
+      initialValue: [
+        '# こんにちは！',
+        '',
+        'これは **TOAST UI Editor** の学習用サンプルです。',
+        '',
+        '## 練習メニュー',
+        '- 箇条書きを書く',
+        '- コードブロックを追加する',
+        '- テーブルを作る',
+        '',
+        '```js',
+        'console.log("TOAST UI Editor");',
+        '```'
+      ].join('\n')
+    });
+
+    const logList = document.getElementById('logList');
+    const htmlPreview = document.getElementById('htmlPreview');
+
+    function addLog(message) {
+      const li = document.createElement('li');
+      const now = new Date();
+      const stamp = now.toLocaleTimeString('ja-JP', { hour12: false });
+      li.textContent = '[' + stamp + '] ' + message;
+      logList.prepend(li);
+    }
+
+    function renderHtmlPreview() {
+      htmlPreview.innerHTML = editor.getHTML();
+    }
+
+    addLog('エディタを初期化しました。');
+    renderHtmlPreview();
+
+    editor.on('change', () => {
+      addLog('内容が更新されました。');
+      renderHtmlPreview();
+    });
+
+    document.getElementById('copyMarkdown').addEventListener('click', async () => {
+      const text = editor.getMarkdown();
+      await navigator.clipboard.writeText(text);
+      addLog('Markdown をクリップボードにコピーしました。');
+      alert('Markdown をコピーしました。');
+    });
+
+    document.getElementById('showHtml').addEventListener('click', () => {
+      const html = editor.getHTML();
+      htmlPreview.innerHTML = html;
+      addLog('生成された HTML を表示しました。');
+      alert('生成された HTML を下のプレビューに表示しました。');
+    });
+
+    document.getElementById('clearLog').addEventListener('click', () => {
+      logList.innerHTML = '';
+      addLog('ログをクリアしました。');
+    });
+  </script>
+</body>
+</html>
